@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05 - Full Calculator</title>
+</head>
+<body>
+  <div id="historyLine"></div>
+  <div id="mainScreen">0</div>
+
+  <div id="keys">
+    <button type="button" data-action="clear">C</button>
+    <button type="button" data-action="back">⌫</button>
+    <button type="button" data-op="%">%</button>
+    <button type="button" data-op="/">÷</button>
+    <br />
+    <button type="button" data-digit="7">7</button>
+    <button type="button" data-digit="8">8</button>
+    <button type="button" data-digit="9">9</button>
+    <button type="button" data-op="*">×</button>
+    <br />
+    <button type="button" data-digit="4">4</button>
+    <button type="button" data-digit="5">5</button>
+    <button type="button" data-digit="6">6</button>
+    <button type="button" data-op="-">-</button>
+    <br />
+    <button type="button" data-digit="1">1</button>
+    <button type="button" data-digit="2">2</button>
+    <button type="button" data-digit="3">3</button>
+    <button type="button" data-op="+">+</button>
+    <br />
+    <button type="button" data-digit="0">0</button>
+    <button type="button" data-action="dot">.</button>
+    <button type="button" data-action="equals">=</button>
+  </div>
+
+  <script>
+    const historyLine = document.getElementById("historyLine");
+    const mainScreen = document.getElementById("mainScreen");
+    const keys = document.getElementById("keys");
+
+    let firstNumber = null;
+    let chosenOperator = null;
+    let activeText = "0";
+    let needSecondNumber = false;
+    let failedState = false;
+
+    const symbolMap = {
+      "+": "+",
+      "-": "-",
+      "*": "×",
+      "/": "÷",
+      "%": "%"
+    };
+
+    function syncScreen() {
+      mainScreen.textContent = activeText;
+
+      if (firstNumber !== null && chosenOperator !== null) {
+        const secondPart = needSecondNumber ? "" : " " + activeText;
+        historyLine.textContent = firstNumber + " " + symbolMap[chosenOperator] + secondPart;
+      } else {
+        historyLine.textContent = "";
+      }
+    }
+
+    function wipeAll() {
+      firstNumber = null;
+      chosenOperator = null;
+      activeText = "0";
+      needSecondNumber = false;
+      failedState = false;
+      syncScreen();
+    }
+
+    function addDigit(d) {
+      if (failedState) wipeAll();
+
+      if (needSecondNumber) {
+        activeText = d;
+        needSecondNumber = false;
+      } else {
+        activeText = activeText === "0" ? d : activeText + d;
+      }
+
+      syncScreen();
+    }
+
+    function addPoint() {
+      if (failedState) wipeAll();
+
+      if (needSecondNumber) {
+        activeText = "0.";
+        needSecondNumber = false;
+        syncScreen();
+        return;
+      }
+
+      if (!activeText.includes(".")) {
+        activeText += ".";
+        syncScreen();
+      }
+    }
+
+    function removeChar() {
+      if (failedState || needSecondNumber) return;
+
+      activeText = activeText.length > 1 ? activeText.slice(0, -1) : "0";
+      syncScreen();
+    }
+
+    function doMath(num1, num2, op) {
+      switch (op) {
+        case "+":
+          return num1 + num2;
+        case "-":
+          return num1 - num2;
+        case "*":
+          return num1 * num2;
+        case "/":
+          return num2 === 0 ? "Error" : num1 / num2;
+        case "%":
+          return num2 === 0 ? "Error" : num1 % num2;
+        default:
+          return num2;
+      }
+    }
+
+    function chooseOp(nextOp) {
+      if (failedState) return;
+
+      const val = parseFloat(activeText);
+
+      if (firstNumber === null) {
+        firstNumber = val;
+      } else if (!needSecondNumber) {
+        const res = doMath(firstNumber, val, chosenOperator);
+
+        if (res === "Error" || !Number.isFinite(res)) {
+          failedState = true;
+          firstNumber = null;
+          chosenOperator = null;
+          needSecondNumber = false;
+          activeText = "Error";
+          historyLine.textContent = "";
+          mainScreen.textContent = "Error";
+          return;
+        }
+
+        const fixed = Number(res.toPrecision(12));
+        firstNumber = fixed;
+        activeText = String(fixed);
+      }
+
+      chosenOperator = nextOp;
+      needSecondNumber = true;
+      syncScreen();
+    }
+
+    function solveNow() {
+      if (failedState || firstNumber === null || chosenOperator === null || needSecondNumber) {
+        return;
+      }
+
+      const secondNumber = parseFloat(activeText);
+      const exprText = firstNumber + " " + symbolMap[chosenOperator] + " " + secondNumber;
+      const res = doMath(firstNumber, secondNumber, chosenOperator);
+
+      firstNumber = null;
+      chosenOperator = null;
+      needSecondNumber = false;
+
+      if (res === "Error" || !Number.isFinite(res)) {
+        failedState = true;
+        activeText = "Error";
+        historyLine.textContent = exprText;
+        mainScreen.textContent = "Error";
+        return;
+      }
+
+      const fixed = Number(res.toPrecision(12));
+      activeText = String(fixed);
+      historyLine.textContent = exprText;
+      mainScreen.textContent = activeText;
+    }
+
+    keys.addEventListener("click", (event) => {
+      const clicked = event.target.closest("button");
+      if (!clicked) return;
+
+      if (clicked.dataset.digit !== undefined) addDigit(clicked.dataset.digit);
+      else if (clicked.dataset.op !== undefined) chooseOp(clicked.dataset.op);
+      else if (clicked.dataset.action === "dot") addPoint();
+      else if (clicked.dataset.action === "back") removeChar();
+      else if (clicked.dataset.action === "clear") wipeAll();
+      else if (clicked.dataset.action === "equals") solveNow();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key >= "0" && event.key <= "9") addDigit(event.key);
+      else if (event.key === ".") addPoint();
+      else if (["+", "-", "*", "/", "%"].includes(event.key)) chooseOp(event.key);
+      else if (event.key === "Enter" || event.key === "=") {
+        event.preventDefault();
+        solveNow();
+      } else if (event.key === "Backspace") removeChar();
+      else if (event.key === "Escape" || event.key.toLowerCase() === "c") wipeAll();
+    });
+
+    syncScreen();
+  </script>
+</body>
+</html>

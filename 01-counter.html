@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 - Click Counter</title>
+</head>
+<body>
+  <button id="pressBtn" type="button">Click me</button>
+  <p id="count">0</p>
+
+  <script>
+    const pressBtn = document.getElementById("pressBtn");
+    const countDisplay = document.getElementById("count");
+    let totalPresses = 0;
+
+    function handlePress() {
+      totalPresses = totalPresses + 1;
+      countDisplay.textContent = totalPresses;
+      const sizeInPx = 14 + totalPresses * 2;
+      countDisplay.style.fontSize = sizeInPx + "px";
+    }
+
+    pressBtn.addEventListener("click", handlePress);
+  </script>
+</body>
+</html>

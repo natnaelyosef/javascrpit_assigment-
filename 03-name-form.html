@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03 - Name Form</title>
+</head>
+<body>
+  <form id="userForm">
+    <label for="fName">First name:</label>
+    <input id="fName" type="text" />
+    <br /><br />
+    <label for="lName">Last name:</label>
+    <input id="lName" type="text" />
+    <br /><br />
+    <button type="submit">Submit</button>
+  </form>
+  <p id="welcomeMsg"></p>
+
+  <script>
+    const userForm = document.getElementById("userForm");
+    const fName = document.getElementById("fName");
+    const lName = document.getElementById("lName");
+    const welcomeMsg = document.getElementById("welcomeMsg");
+
+    function showGreeting(ev) {
+      ev.preventDefault();
+      const first = fName.value.trim();
+      const last = lName.value.trim();
+      welcomeMsg.textContent = "Hello, " + first + " " + last;
+    }
+
+    userForm.addEventListener("submit", showGreeting);
+  </script>
+</body>
+</html>

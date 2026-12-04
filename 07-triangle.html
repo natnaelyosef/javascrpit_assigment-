@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>07 - Star Triangle</title>
+</head>
+<body>
+  <label for="numRows">Rows:</label>
+  <input id="numRows" type="number" min="1" value="4" />
+  <button id="buildBtn" type="button">Draw</button>
+  <pre id="shapeArea"></pre>
+
+  <script>
+    const numRows = document.getElementById("numRows");
+    const buildBtn = document.getElementById("buildBtn");
+    const shapeArea = document.getElementById("shapeArea");
+
+    function drawTriangle() {
+      const count = parseInt(numRows.value, 10);
+      if (Number.isNaN(count) || count < 1) {
+        shapeArea.textContent = "Please enter a number of rows (1 or more).";
+        return;
+      }
+
+      const rowsArray = [];
+      for (let step = 1; step <= count; step++) {
+        rowsArray.push("*".repeat(step));
+      }
+      shapeArea.textContent = rowsArray.join("\n");
+    }
+
+    buildBtn.addEventListener("click", drawTriangle);
+  </script>
+</body>
+</html>

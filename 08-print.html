@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>08 - Print the Page</title>
+</head>
+<body>
+  <p>Some text to print ...</p>
+  <button id="printPageBtn" type="button">Print this page</button>
+
+  <script>
+    const printPageBtn = document.getElementById("printPageBtn");
+
+    function printCurrentWindow() {
+      window.print();
+    }
+
+    printPageBtn.addEventListener("click", printCurrentWindow);
+  </script>
+</body>
+</html>

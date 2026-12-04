@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10 - Add to an Array</title>
+</head>
+<body>
+  <input id="entryBox" type="text" />
+  <button id="addItemBtn" type="button">Add</button>
+  <button id="showItemsBtn" type="button">Display</button>
+  <div id="listContainer"></div>
+
+  <script>
+    const entryBox = document.getElementById("entryBox");
+    const addItemBtn = document.getElementById("addItemBtn");
+    const showItemsBtn = document.getElementById("showItemsBtn");
+    const listContainer = document.getElementById("listContainer");
+
+    const storedItems = [];
+
+    function insertItem() {
+      const textVal = entryBox.value.trim();
+      if (textVal === "") return;
+      storedItems.push(textVal);
+      entryBox.value = "";
+    }
+
+    function printItems() {
+      listContainer.textContent = "";
+      storedItems.forEach((item, i) => {
+        const p = document.createElement("p");
+        p.textContent = "Element " + i + " = " + item;
+        listContainer.appendChild(p);
+      });
+    }
+
+    addItemBtn.addEventListener("click", insertItem);
+    showItemsBtn.addEventListener("click", printItems);
+  </script>
+</body>
+</html>

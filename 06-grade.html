@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 - Grade Calculator</title>
+</head>
+<body>
+  <label for="sName">Name:</label>
+  <input id="sName" type="text" />
+  <br /><br />
+  <label for="sMark">Mark:</label>
+  <input id="sMark" type="number" />
+  <br /><br />
+  <button id="gradeAction" type="button">Get grade</button>
+  <p id="gradeBox"></p>
+
+  <script>
+    const sName = document.getElementById("sName");
+    const sMark = document.getElementById("sMark");
+    const gradeAction = document.getElementById("gradeAction");
+    const gradeBox = document.getElementById("gradeBox");
+
+    function findGrade(points) {
+      if (points >= 90) return "A";
+      if (points >= 80) return "B";
+      if (points >= 70) return "C";
+      if (points >= 60) return "D";
+      return "F";
+    }
+
+    function showGrade() {
+      const person = sName.value.trim();
+      const rawPoints = sMark.value.trim();
+      const points = Number(rawPoints);
+
+      if (rawPoints === "" || Number.isNaN(points) || points < 0 || points > 100) {
+        gradeBox.textContent = "Please enter a mark between 0 and 100.";
+        return;
+      }
+
+      const letterGrade = findGrade(points);
+      gradeBox.textContent = person + ": " + points + " -> " + letterGrade;
+    }
+
+    gradeAction.addEventListener("click", showGrade);
+  </script>
+</body>
+</html>

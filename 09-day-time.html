@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>09 - Day and Time</title>
+</head>
+<body>
+  <p id="dayDisplay"></p>
+  <p id="timeDisplay"></p>
+
+  <script>
+    const dayDisplay = document.getElementById("dayDisplay");
+    const timeDisplay = document.getElementById("timeDisplay");
+    const weekNames = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday"
+    ];
+
+    function twoDigits(value) {
+      return String(value).padStart(2, "0");
+    }
+
+    function updateClock() {
+      const nowObj = new Date();
+      const todayName = weekNames[nowObj.getDay()];
+
+      const hr24 = nowObj.getHours();
+      const meridiem = hr24 >= 12 ? "PM" : "AM";
+      let hr12 = hr24 % 12;
+      if (hr12 === 0) {
+        hr12 = 12;
+      }
+
+      const minStr = twoDigits(nowObj.getMinutes());
+      const secStr = twoDigits(nowObj.getSeconds());
+
+      dayDisplay.textContent = "Today is: " + todayName + ".";
+      timeDisplay.textContent = "Current time is: " + hr12 + " " + meridiem + " : " + minStr + " : " + secStr;
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
